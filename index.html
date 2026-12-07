@@ -5,14 +5,14 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#1d6f8a">
 <meta name="color-scheme" content="light">
-<meta name="description" content="第二週血脂生活方式計劃：澳門日常飲食、運動步驟與打卡。低危人群 LDL 教育目標小於 3.4 mmol/L。記錄只存在本機。">
+<meta name="description" content="血脂生活方式的每日打卡與用藥記錄。低危人群 LDL 教育目標小於 3.4 mmol/L。記錄只存在這部手機。">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="血脂計劃">
 <meta name="application-name" content="血脂計劃">
 <meta name="format-detection" content="telephone=no">
-<title>血脂計劃 · 第二週生活方式</title>
+<title>血脂計劃</title>
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="icon" href="icon-192.png" type="image/png">
@@ -23,16 +23,13 @@
     --ink: #1a2332;
     --muted: #5a6a7e;
     --primary: #1d6f8a;
-    --primary-dark: #14586e;
     --primary-soft: #e6f4f8;
     --accent: #c45c26;
-    --accent-soft: #fff0e8;
     --good: #1a7a4c;
     --good-soft: #e6f6ee;
     --warn: #b45309;
     --warn-soft: #fff7ed;
-    --danger: #b91c1c;
-    --danger-soft: #fef2f2;
+    --danger: #8a3b3b;
     --border: #d8e0ea;
     --shadow: 0 8px 24px rgba(26, 35, 50, 0.06);
     --radius: 16px;
@@ -40,75 +37,124 @@
     --sab: env(safe-area-inset-bottom);
     --sal: env(safe-area-inset-left);
     --sar: env(safe-area-inset-right);
+    --sticky-h: 148px;
   }
   * { box-sizing: border-box; }
   html { background: #1d6f8a; color-scheme: light; -webkit-text-size-adjust: 100%; }
+  [hidden] { display: none !important; }
   body {
     margin: 0;
     min-height: 100dvh;
     font-family: system-ui, -apple-system, "PingFang TC", "Noto Sans TC", "Microsoft JhengHei", sans-serif;
     background: linear-gradient(180deg, #e8f2f6 0%, var(--bg) 220px);
     color: var(--ink);
-    line-height: 1.65;
+    line-height: 1.55;
     font-size: 16px;
     -webkit-tap-highlight-color: rgba(29, 111, 138, 0.16);
   }
   button, a, label, input, select, textarea { touch-action: manipulation; }
+  button { -webkit-user-select: none; user-select: none; }
   :focus-visible { outline: 3px solid #e8a317; outline-offset: 2px; }
-  .appbar {
+  .sr {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    margin: -1px;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+    white-space: nowrap;
+    border: 0;
+  }
+  .sticky-head {
     position: sticky;
     top: 0;
     z-index: 30;
+    background: var(--primary);
+  }
+  .appbar {
+    color: #fff;
+    padding: calc(10px + var(--sat)) calc(12px + var(--sar)) 10px calc(12px + var(--sal));
+  }
+  .bar-inner { max-width: 720px; margin: 0 auto; }
+  .appbar .bar-inner {
     display: flex;
     align-items: center;
     justify-content: space-between;
     gap: 12px;
-    background: var(--primary);
-    color: #fff;
-    padding: calc(10px + var(--sat)) calc(16px + var(--sar)) 12px calc(16px + var(--sal));
   }
-  .appbar h1 { margin: 0; font-size: 1.2rem; font-weight: 750; letter-spacing: 0; }
-  .kicker { margin: 0; font-size: 0.78rem; opacity: 0.88; }
+  .appbar h1 { margin: 0; font-size: 1.25rem; font-weight: 700; letter-spacing: 0; }
+  .kicker { margin: 0; font-size: 0.78rem; opacity: 0.9; }
   .appbar-btn {
     flex: none;
     min-height: 44px;
-    padding: 8px 14px;
+    padding: 8px 16px;
     border-radius: 999px;
     background: #fff;
     color: var(--primary);
-    font-size: 0.95rem;
+    font-size: 1rem;
   }
-  body.plan .appbar { display: none; }
+  .weekbar {
+    background: #fff;
+    color: var(--ink);
+    border-bottom: 1px solid var(--border);
+    padding: 8px var(--sar) 8px var(--sal);
+  }
+  .week-nav {
+    display: grid;
+    grid-template-columns: 44px minmax(0, 1fr) 44px;
+    gap: 8px;
+    align-items: center;
+    margin: 0 8px 6px;
+  }
+  .week-nav button {
+    width: 44px;
+    height: 44px;
+    min-height: 44px;
+    padding: 0;
+    border-radius: 12px;
+    background: #fff;
+    color: var(--primary);
+    border: 1px solid var(--border);
+    font-size: 1.5rem;
+    line-height: 1;
+  }
+  .week-label {
+    margin: 0;
+    text-align: center;
+    font-weight: 700;
+    font-size: 0.95rem;
+    line-height: 1.3;
+    overflow-wrap: anywhere;
+  }
+  .tabs {
+    display: grid;
+    grid-template-columns: repeat(7, minmax(0, 1fr));
+    gap: 1px;
+  }
+  .tabs button {
+    min-width: 0;
+    width: 100%;
+    min-height: 52px;
+    padding: 4px 0;
+    border-radius: 12px;
+    background: #f3f6f9;
+    color: var(--ink);
+    border: none;
+    font-variant-numeric: tabular-nums;
+  }
+  .tabs button .dow { display: block; font-size: 0.75rem; font-weight: 650; opacity: 0.8; }
+  .tabs button.on .dow { opacity: 1; }
+  .tabs button .dom { display: block; font-size: 1rem; font-weight: 800; line-height: 1.2; }
+  .tabs button.today .dom { text-decoration: underline; text-underline-offset: 2px; }
+  .tabs button.on { background: var(--primary); color: #fff; }
+  .tabs button.logged { box-shadow: inset 0 -5px 0 #1a7a4c; }
+  .tabs button.on.logged { box-shadow: inset 0 -5px 0 #fff; }
   .wrap {
     max-width: 720px;
     margin: 0 auto;
     padding: 16px calc(16px + var(--sar)) calc(28px + var(--sab)) calc(16px + var(--sal));
   }
-  body.plan .wrap { padding-top: 0; }
-  nav.toc {
-    display: flex;
-    flex-wrap: nowrap;
-    gap: 8px;
-    margin: 0 0 16px;
-    overflow-x: auto;
-    -webkit-overflow-scrolling: touch;
-    scrollbar-width: none;
-  }
-  nav.toc::-webkit-scrollbar { display: none; }
-  nav.toc a {
-    flex: none;
-    display: inline-flex;
-    align-items: center;
-    min-height: 44px;
-    text-decoration: none;
-    color: var(--primary);
-    background: var(--card);
-    border: 1px solid var(--border);
-    padding: 8px 14px;
-    border-radius: 999px;
-    font-size: 0.92rem;
-  }
-  nav.toc a:active { background: var(--primary-soft); }
   .card {
     background: var(--card);
     border: 1px solid var(--border);
@@ -116,188 +162,96 @@
     padding: 16px;
     margin-bottom: 14px;
     box-shadow: var(--shadow);
-    scroll-margin-top: calc(76px + var(--sat));
+    scroll-margin-top: calc(var(--sticky-h) + 8px);
   }
-  .card h2 {
-    margin: 0 0 12px;
-    font-size: 1.15rem;
-    color: var(--primary);
-  }
-  .card h3 { margin: 18px 0 8px; font-size: 1.02rem; }
-  .nums { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
-  .num {
+  .card h2 { margin: 0 0 4px; font-size: 1.15rem; color: var(--primary); }
+  .goal-line { margin: 0; font-size: 1.02rem; }
+  .goal-line strong { color: var(--primary); white-space: nowrap; }
+  .hint { margin: 8px 0 0; color: var(--muted); font-size: 0.92rem; }
+  .disclaimer, .tip {
     border-radius: 12px;
-    padding: 12px 10px;
-    text-align: center;
-    border: 1px solid var(--border);
-  }
-  .num .label { font-size: 0.78rem; color: var(--muted); }
-  .num .val { font-size: 1.35rem; font-weight: 750; margin: 4px 0; line-height: 1.2; }
-  .num .tag { font-size: 0.75rem; font-weight: 600; }
-  .num.goal { background: var(--primary-soft); border-color: #b6dce8; }
-  .num.goal .val, .num.goal .tag { color: var(--primary); }
-  .tip, .disclaimer, .remind, .safe, .opt-note {
-    border-radius: 10px;
     padding: 10px 12px;
     font-size: 0.92rem;
+    line-height: 1.5;
   }
-  .tip { background: var(--primary-soft); color: #134e63; margin-top: 12px; }
   .disclaimer {
     background: var(--warn-soft);
     border-left: 4px solid var(--warn);
     color: #7c2d12;
-    margin-bottom: 14px;
+    margin: 0 0 12px;
   }
-  .remind {
-    background: var(--accent-soft);
-    border-left: 4px solid var(--accent);
-  }
+  .tip { background: var(--primary-soft); color: #134e63; margin-top: 12px; }
   .safe {
-    background: var(--danger-soft);
-    border-left: 4px solid var(--danger);
+    background: #fef2f2;
+    border-left: 4px solid #b91c1c;
+    border-radius: 10px;
+    padding: 10px 12px;
     margin-top: 12px;
   }
-  .table-wrap { overflow-x: auto; -webkit-overflow-scrolling: touch; }
-  table { width: 100%; border-collapse: collapse; font-size: 0.92rem; }
-  th, td {
-    border: 1px solid var(--border);
-    padding: 8px 10px;
-    text-align: left;
-    vertical-align: top;
-  }
-  th { background: #f0f5f8; color: var(--muted); font-weight: 650; }
-  input[type="text"], select, textarea {
-    width: 100%;
-    min-height: 48px;
-    padding: 10px 12px;
-    border: 1px solid var(--border);
-    border-radius: 10px;
-    font: inherit;
-    font-size: 16px;
-    background: #fff;
-  }
-  textarea { min-height: 88px; resize: vertical; }
-  .field { display: block; font-weight: 700; margin-bottom: 6px; }
-  .med-grid { display: grid; gap: 12px; }
-  .hint { margin: 0 0 12px; color: var(--muted); font-size: 0.92rem; }
-  .plan-entry {
+  .checks { display: flex; flex-direction: column; gap: 8px; margin-top: 10px; }
+  .checks > label, .med .taken {
     display: flex;
     align-items: center;
-    justify-content: space-between;
     gap: 12px;
-    width: 100%;
-    text-align: left;
-    padding: 16px;
-    font-size: 1.08rem;
+    min-height: 56px;
+    padding: 10px 14px;
+    border: 1px solid var(--border);
     border-radius: 14px;
-    min-height: 72px;
-  }
-  .plan-entry small { display: block; font-weight: 450; opacity: 0.9; font-size: 0.85rem; margin-top: 2px; }
-  #planView { display: none; }
-  body.plan #mainView { display: none; }
-  body.plan #planView { display: block; }
-  .plan-top {
-    position: sticky;
-    top: 0;
-    z-index: 20;
-    background: var(--primary);
-    color: #fff;
-    margin-left: calc(-16px - var(--sal));
-    margin-right: calc(-16px - var(--sar));
-    padding: calc(10px + var(--sat)) calc(16px + var(--sar)) 10px calc(16px + var(--sal));
-    margin-bottom: 12px;
-  }
-  .plan-top .row { display: flex; align-items: center; gap: 10px; margin-bottom: 8px; }
-  .plan-top h2 { margin: 0; flex: 1; font-size: 1.02rem; line-height: 1.35; color: #fff; }
-  #backMain {
-    flex: none;
-    min-height: 44px;
-    min-width: 76px;
-    background: rgba(255, 255, 255, 0.16);
-    color: #fff;
-    border: 1px solid rgba(255, 255, 255, 0.4);
-  }
-  .tabs { display: grid; grid-template-columns: repeat(7, 1fr); gap: 4px; }
-  .tabs button {
-    padding: 0 2px;
-    min-height: 48px;
-    font-size: 1rem;
-    background: rgba(255, 255, 255, 0.14);
-    color: #fff;
-    border: 1px solid rgba(255, 255, 255, 0.28);
-  }
-  .tabs button.on { background: #fff; color: var(--primary); }
-  .tabs button.partial { box-shadow: inset 0 -4px 0 #f0c27a; }
-  .tabs button.done { box-shadow: inset 0 -4px 0 #8ee0b8; }
-  .tabs button.on.partial { box-shadow: inset 0 -4px 0 #c45c26; }
-  .tabs button.on.done { box-shadow: inset 0 -4px 0 #1a7a4c; }
-  .day { border: 1px solid var(--border); border-radius: 14px; overflow: hidden; background: #fff; }
-  .day-head {
-    background: linear-gradient(90deg, var(--primary-soft), #fff);
-    padding: 12px 14px;
-    border-bottom: 1px solid var(--border);
-  }
-  .day-head strong { color: var(--primary); font-size: 1.05rem; }
-  .day-body { padding: 12px 14px 16px; }
-  .meal { display: grid; gap: 8px; margin-bottom: 8px; }
-  .meal-row {
-    display: grid;
-    grid-template-columns: 52px 1fr;
-    gap: 8px;
-    font-size: 0.98rem;
-  }
-  .meal-row .k { color: var(--muted); font-weight: 700; }
-  .ex {
-    background: #f8fafc;
-    border-radius: 12px;
-    padding: 12px;
-    margin-top: 6px;
-    font-size: 0.98rem;
-  }
-  .ex .mins { color: var(--accent); font-weight: 750; }
-  .ex .tag {
-    display: inline-block;
-    background: var(--accent-soft);
-    color: var(--accent);
-    font-weight: 700;
-    font-size: 0.78rem;
-    padding: 2px 8px;
-    border-radius: 999px;
-    margin-left: 6px;
-  }
-  ul.clean, ol.clean { margin: 8px 0; padding-left: 1.25em; }
-  ul.clean li, ol.clean li { margin: 6px 0; }
-  .ex-steps { margin: 8px 0 0; padding-left: 1.2em; }
-  .ex-steps li { margin: 6px 0; }
-  .checks.big { display: flex; flex-direction: column; gap: 8px; }
-  .checks.big label {
-    display: flex;
-    align-items: center;
-    gap: 12px;
-    min-height: 52px;
-    padding: 10px 12px;
-    border: 1px solid var(--border);
-    border-radius: 12px;
     background: #fff;
-    font-size: 1.05rem;
-    font-weight: 650;
-    cursor: pointer;
+    font-size: 1.08rem;
+    font-weight: 700;
   }
-  .checks.big input { width: 24px; height: 24px; accent-color: var(--primary); flex: none; }
-  .checks.big label:has(input:checked) {
+  .checks > label:has(input:checked),
+  .med .taken:has(input:checked),
+  .custom .tick:has(input:checked) {
     background: var(--good-soft);
     border-color: #86efac;
   }
-  .shop { display: grid; gap: 10px; }
-  .shop-box {
-    background: #f8fafc;
+  input[type="checkbox"] {
+    width: 28px;
+    height: 28px;
+    margin: 0;
+    accent-color: var(--primary);
+    flex: none;
+  }
+  .custom {
+    display: grid;
+    grid-template-columns: 56px minmax(0, 1fr) auto;
+    gap: 8px;
+    align-items: center;
+  }
+  .custom .tick {
+    width: 56px;
+    height: 56px;
+    display: grid;
+    place-items: center;
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    background: #fff;
+  }
+  input[type="text"], textarea {
+    width: 100%;
+    min-height: 48px;
+    padding: 10px 12px;
     border: 1px solid var(--border);
     border-radius: 12px;
-    padding: 12px 14px;
+    font: inherit;
+    font-size: 16px;
+    background: #fff;
+    color: var(--ink);
   }
-  .shop-box h3 { margin: 0 0 8px; color: var(--primary); font-size: 1rem; }
+  textarea { min-height: 72px; resize: vertical; line-height: 1.5; }
+  .custom input[type="text"] { min-height: 56px; }
+  .field { display: block; font-weight: 700; margin: 14px 0 6px; }
+  .add-row {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 8px;
+    margin-top: 12px;
+  }
   button {
     appearance: none;
+    -webkit-appearance: none;
     border: none;
     background: var(--primary);
     color: #fff;
@@ -308,54 +262,73 @@
     cursor: pointer;
   }
   button:active { transform: scale(0.98); }
-  button.secondary { background: #fff; color: var(--primary); border: 1px solid var(--border); }
-  footer {
-    text-align: center;
-    color: var(--muted);
-    font-size: 0.82rem;
-    margin-top: 8px;
-  }
-  .progress {
-    margin-top: 10px;
-    background: #e8eef3;
-    border-radius: 999px;
-    height: 12px;
-    overflow: hidden;
-  }
-  .progress > span {
-    display: block;
-    height: 100%;
-    width: 0%;
-    background: linear-gradient(90deg, #1d6f8a, #2a9b6a);
-  }
-  .progress-label { font-size: 0.88rem; color: var(--muted); margin-top: 6px; }
-  .howto { display: grid; gap: 12px; margin: 12px 0; }
-  .howto-card {
-    background: #f8fafc;
-    border: 1px solid var(--border);
-    border-radius: 12px;
-    padding: 14px;
-  }
-  .howto-card h3 { margin: 0 0 8px; font-size: 1.02rem; color: var(--primary); }
-  .badge {
-    display: inline-block;
-    font-size: 0.75rem;
-    font-weight: 750;
-    padding: 2px 8px;
-    border-radius: 999px;
-    background: var(--primary-soft);
+  button.secondary, button.quiet {
+    background: #fff;
     color: var(--primary);
-    margin-left: 6px;
-    vertical-align: 2px;
+    border: 1px solid var(--border);
   }
+  button.quiet { color: var(--danger); }
+  .add-row button, #addMed, .custom button, .med-foot button { min-height: 48px; }
+  #addMed { width: 100%; margin-top: 4px; }
+  .form-error { color: #9f1239; font-size: 0.92rem; font-weight: 700; margin: 8px 0 0; }
+  .form-error:empty { display: none; }
+  .progress-label { margin: 10px 0 0; color: var(--muted); font-size: 0.92rem; }
+  .med { position: relative; border: 1px solid var(--border); border-radius: 14px; padding: 12px; margin-bottom: 12px; background: #f8fafc; }
+  .med .taken { margin-bottom: 8px; }
+  .med-sub { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 8px; }
+  .dots {
+    display: grid;
+    grid-template-columns: repeat(7, minmax(0, 1fr));
+    gap: 4px;
+    margin-top: 10px;
+  }
+  .dots span {
+    text-align: center;
+    font-size: 0.75rem;
+    font-weight: 700;
+    line-height: 1;
+    padding: 7px 0;
+    border-radius: 999px;
+    color: var(--muted);
+    background: #e8eef3;
+  }
+  .dots span.on { background: var(--good-soft); color: var(--good); }
+  .dots span.sel { box-shadow: inset 0 0 0 2px var(--primary); }
+  .med-foot { display: flex; justify-content: flex-end; margin-top: 8px; }
+  .table-wrap { overflow-x: auto; -webkit-overflow-scrolling: touch; }
+  table { width: 100%; border-collapse: collapse; font-size: 0.95rem; }
+  caption { caption-side: bottom; }
+  th, td { border: 1px solid var(--border); padding: 8px 10px; text-align: left; }
+  th { background: #f0f5f8; color: var(--muted); font-weight: 650; }
+  details.card { padding: 0; }
+  details.card > summary {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    min-height: 56px;
+    padding: 14px 16px;
+    font-size: 1.12rem;
+    font-weight: 700;
+    color: var(--primary);
+    cursor: pointer;
+    list-style: none;
+  }
+  details.card > summary::-webkit-details-marker { display: none; }
+  details.card > summary::after { content: "展開"; font-size: 0.85rem; font-weight: 650; color: var(--muted); }
+  details.card[open] > summary::after { content: "收合"; }
+  .details-body { padding: 0 16px 16px; }
+  .details-body h3 { margin: 16px 0 8px; font-size: 1.02rem; color: var(--primary); }
+  .details-body h3:first-child { margin-top: 0; }
+  .clean { margin: 8px 0; padding-left: 1.25em; }
+  .clean li { margin: 6px 0; }
   .share-ico { display: inline-flex; vertical-align: -5px; margin: 0 2px; color: var(--primary); }
-  html.standalone #homescreen,
-  html.standalone a[href="#homescreen"] { display: none; }
+  footer { text-align: center; color: var(--muted); font-size: 0.82rem; margin-top: 8px; }
+  html.standalone #homescreen { display: none; }
   @media (min-width: 640px) {
     .card { padding: 20px; }
-    .med-grid { grid-template-columns: 1fr 1fr; }
-    .shop { grid-template-columns: 1fr 1fr; }
-    .span-2 { grid-column: 1 / -1; }
+    details.card > summary { padding: 16px 20px; }
+    .details-body { padding: 0 20px 20px; }
   }
 </style>
 <script>
@@ -367,567 +340,904 @@ try {
 </script>
 </head>
 <body>
-<header class="appbar">
-  <div>
-    <p class="kicker">第二週 · 生活方式</p>
-    <h1>血脂計劃</h1>
+<div class="sticky-head" id="stickyHead">
+  <header class="appbar">
+    <div class="bar-inner">
+      <div>
+        <p class="kicker">每日打卡 · 只存在這部手機</p>
+        <h1>血脂計劃</h1>
+      </div>
+      <button type="button" class="appbar-btn" id="todayBtn">今天</button>
+    </div>
+  </header>
+  <div class="weekbar">
+    <div class="bar-inner">
+      <div class="week-nav">
+        <button type="button" id="prevWeek" aria-label="上一週">‹</button>
+        <p class="week-label" id="weekLabel"></p>
+        <button type="button" id="nextWeek" aria-label="下一週">›</button>
+      </div>
+      <div class="tabs" id="weekTabs" role="group" aria-labelledby="weekLabel"></div>
+    </div>
   </div>
-  <button type="button" class="appbar-btn" id="todayBtn" data-open-plan="today">今日打卡</button>
-</header>
+</div>
+
 <div class="wrap">
-<div id="mainView">
-  <div class="disclaimer">
-    <strong>免責聲明：</strong>本頁只供生活方式參考與自我整理，不是醫療診斷或處方。是否用藥、劑量與檢查，必須由醫生當面評估後決定。頁面不展示任何人的化驗結果。
-  </div>
+<main>
+  <noscript>
+    <p class="disclaimer">需要開啟 JavaScript，才能在這部手機上記下打卡與用藥。資料不會上傳。</p>
+  </noscript>
 
-  <section class="card" id="homescreen">
-    <h2>加到 iPhone 主畫面</h2>
-    <p class="hint">用 Safari 開啟本頁後，可從主畫面像 App 一樣進入。請在這一頁（總覽）時加入。</p>
-    <ol class="clean">
-      <li>用 <strong>Safari</strong> 打開本頁（請用一般瀏覽，不要用私密瀏覽或其他 App 內建瀏覽器）。</li>
-      <li>點一下底部或頂部工具列的<strong>分享</strong>
-        <span class="share-ico" aria-hidden="true">
-          <svg viewBox="0 0 24 24" width="20" height="20" focusable="false">
-            <path d="M12 16V4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
-            <path d="M8 8 12 4l4 4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
-            <path d="M6 10H5a2 2 0 0 0-2 2v7a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7a2 2 0 0 0-2-2h-1" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
-          </svg>
-        </span>
-        按鈕。</li>
-      <li>在選單向下滑，點一下<strong>加入主畫面</strong>。若沒有看到，再向下滑，或點「編輯動作」把它加出來。</li>
-      <li>名稱可保持「血脂計劃」，再點右上角<strong>加入</strong>。</li>
-    </ol>
-    <p class="tip" style="margin-bottom:0">加入後從主畫面圖示開啟，會以全螢幕顯示。打卡仍只存在這部手機的 Safari；清除網站資料或換手機後，記錄不會跟著走。</p>
+  <p class="disclaimer">
+    <strong>請注意：</strong>本頁只供自我記錄，不是診斷或處方。是否服藥、藥名與劑量須由醫生決定，請勿自行開始或更改藥物。
+  </p>
+
+  <section class="card goal" id="goal">
+    <p class="goal-line">低危人群常見教育目標：<strong>LDL ＜ 3.4 mmol/L</strong></p>
+    <p class="hint">個人目標由醫生判斷。活動量可參考每週中等強度約 160–200 分鐘。</p>
   </section>
 
-  <section class="card" id="week">
-    <button type="button" class="plan-entry" data-open-plan="keep">
-      <span>第二週 · 七日計劃<small id="planEntrySub">每日飲食、運動、打卡 · 一至日可切換</small></span>
-      <span aria-hidden="true">›</span>
-    </button>
-    <div class="progress" id="weekProgressBar" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" aria-labelledby="weekProgressLabel"><span id="weekProgress"></span></div>
-    <div class="progress-label" id="weekProgressLabel">本週清單完成度：0%</div>
+  <section class="card" id="checkin" aria-labelledby="dayTitle">
+    <h2 id="dayTitle">今天</h2>
+    <p class="hint" id="dayHint"></p>
+    <div id="habitList" class="checks"></div>
+    <form id="addHabitForm" class="add-row" autocomplete="off">
+      <input id="habitName" type="text" maxlength="24" placeholder="自訂習慣" aria-label="自訂習慣" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="done">
+      <button type="submit">新增</button>
+    </form>
+    <p id="habitError" class="form-error" role="alert"></p>
+    <label class="field" for="dayNote">當日備註（選填）</label>
+    <textarea id="dayNote" maxlength="500" placeholder="選填"></textarea>
+    <p id="daySummary" class="progress-label" role="status"></p>
   </section>
 
-  <nav class="toc" aria-label="頁面章節">
-    <a href="#goal">目標</a>
-    <a href="#plan">七日計劃</a>
-    <a href="#meds">藥物</a>
-    <a href="#exercise">運動</a>
-    <a href="#reminders">覆診</a>
-    <a href="#shopping">購物</a>
-    <a href="#tips">要點</a>
-    <a href="#homescreen">加入主畫面</a>
-  </nav>
-
-  <section class="card" id="goal">
-    <h2>① 目標（通用說明）</h2>
-    <p class="hint">本頁是第二週的飲食與運動安排。低密度脂蛋白膽固醇（LDL）通常是降低心血管風險時的首要靶點。下面的數字是教育參考，不是任何人的檢驗結果。</p>
-    <div class="nums">
-      <div class="num goal">
-        <div class="label">低危人群 LDL 目標</div>
-        <div class="val">&lt; 3.4</div>
-        <div class="tag">mmol/L · 教育參考</div>
-      </div>
-      <div class="num goal">
-        <div class="label">本週中等強度活動</div>
-        <div class="val">160–200</div>
-        <div class="tag">分鐘</div>
-      </div>
-    </div>
-    <ul class="clean">
-      <li>低危人群常見的 LDL 教育目標是 <strong>&lt; 3.4 mmol/L</strong>。個人是否屬於低危、目標要定在哪裡，必須由醫生按完整資料判斷。</li>
-      <li>高密度脂蛋白膽固醇（HDL）較高屬保護因素，但不能抵銷 LDL 偏高。</li>
-      <li>總膽固醇是各類膽固醇的總和；甘油三酯是另一項血脂，需要另外檢驗。</li>
-      <li>指南裡較常被直接視為較高風險的情況包括：LDL ≥ 4.9 mmol/L、總膽固醇 ≥ 7.2 mmol/L、糖尿病或慢性腎病等。這些是分層門檻，不是某人的結果。</li>
-    </ul>
-    <h3>LDL 參考分級（mmol/L，教育用）</h3>
-    <div class="table-wrap">
-      <table>
-        <thead><tr><th>LDL</th><th>分級</th></tr></thead>
-        <tbody>
-          <tr><td>&lt; 2.6</td><td>理想</td></tr>
-          <tr><td>2.6 – 3.3</td><td>接近理想</td></tr>
-          <tr><td>3.4 – 4.0</td><td>邊緣偏高</td></tr>
-          <tr><td>4.1 – 4.8</td><td>偏高</td></tr>
-          <tr><td>≥ 4.9</td><td>甚高</td></tr>
-        </tbody>
-      </table>
-    </div>
-    <div class="tip">正式的 10 年心血管風險評估，以及個人 LDL 目標，請由醫生計算。本頁不會預先寫上任何人的化驗結果。</div>
-  </section>
-
-  <section class="card" id="meds">
-    <h2>② 藥物記錄<span class="badge">待醫生決定</span></h2>
-    <p class="hint">低危時，指南多數先建議認真做生活方式，他汀不是人人都要立刻開始。以下欄位只供記下醫生的決定。討論時可提及阿托伐他汀 10 mg，作為中等強度起始的常見參考；是否用藥與劑量一律由醫生決定。未有處方前，不要自行開始他汀，也不要自行加食紅麴。</p>
-    <div class="med-grid">
-      <div>
-        <label class="field" for="drugName">藥物名稱</label>
-        <input type="text" id="drugName" autocomplete="off" placeholder="例如：阿托伐他汀（待醫生決定）" data-persist="drugName">
-      </div>
-      <div>
-        <label class="field" for="drugDose">劑量與時間</label>
-        <input type="text" id="drugDose" autocomplete="off" placeholder="討論參考：10 mg，每晚一次（待確認）" data-persist="drugDose">
-      </div>
-      <div>
-        <label class="field" for="drugStatus">目前狀態</label>
-        <select id="drugStatus" data-persist="drugStatus">
-          <option value="lifestyle">先做生活方式（3–6 個月）</option>
-          <option value="pending">待醫生決定／尚未處方</option>
-          <option value="prescribed">已獲處方，依醫囑服用</option>
-          <option value="declined">醫生暫不建議用藥</option>
-        </select>
-      </div>
-      <div>
-        <label class="field" for="drugNote">副作用／備註</label>
-        <input type="text" id="drugNote" autocomplete="off" placeholder="例如：肌肉酸痛、胃部不適，應告知醫生" data-persist="drugNote">
-      </div>
-    </div>
+  <section class="card" id="meds" aria-labelledby="medsHeading">
+    <h2 id="medsHeading">用藥記錄</h2>
+    <p class="disclaimer" id="medsDisclaimer">是否服藥與劑量，必須由醫生決定。藥名請自行填寫，劑量與時間可以留空。</p>
+    <p class="hint">圓點是這一週的記錄，只供查看。請用上方日期切換，再勾選「已服用」。</p>
+    <div id="medList"></div>
+    <p class="hint" id="medEmpty">尚未加入藥物。如需記錄，請按「新增藥物」，再自行輸入藥名。</p>
+    <p id="medError" class="form-error" role="alert"></p>
+    <button type="button" class="secondary" id="addMed">新增藥物</button>
+    <p id="medSummary" class="progress-label" role="status"></p>
   </section>
 
   <section class="card" id="exercise">
-    <h2>③ 運動怎麼做</h2>
-    <p class="hint">目標約 <strong>160–200 分鐘</strong>中等強度（比第一週略增）。用「說話測試」判斷強度：能講完整句，但唱不出歌。</p>
-    <h3>每次三段式</h3>
-    <ul class="clean">
-      <li><strong>熱身 5 分鐘：</strong>慢走或原地輕踏，轉肩、轉踝。</li>
-      <li><strong>主運動：</strong>做當日指定的快走、踏步或肌力。</li>
-      <li><strong>緩和 5 分鐘：</strong>慢走，再加上小腿、大腿前側、胸口伸展。</li>
-    </ul>
-    <div class="howto">
-      <div class="howto-card">
-        <h3>A. 快走（戶外或商場）</h3>
-        <ol class="clean">
-          <li><strong>姿勢：</strong>抬頭望前方、肩放鬆、手自然擺臂；腳跟先着地，再滾到前掌。</li>
-          <li><strong>配速：</strong>約每小時 5–6 公里，或維持說話測試。第二週可試把主段多加 5 分鐘。</li>
-          <li><strong>時間：</strong>主運動 30–40 分鐘；忙的話可拆成 <strong>2 × 15–20 分鐘</strong>。</li>
-        </ol>
-      </div>
-      <div class="howto-card">
-        <h3>B. 原地踏步／行樓梯（下雨或夜班後）</h3>
-        <ol class="clean">
-          <li>膝蓋抬至舒適高度，雙臂擺動；約每分鐘 100–120 步。</li>
-          <li>行樓梯：一步一階，輕扶欄杆，不要整隻手拉着爬，也不要跨兩階。</li>
-          <li>可做 5 分鐘踏步、休息 1 分鐘，再重複，共 20–30 分鐘。</li>
-        </ol>
-      </div>
-      <div class="howto-card">
-        <h3>C. 簡單肌力（隔日，在家 15–25 分鐘）</h3>
-        <p class="hint">每個動作 <strong>10–12 下 × 3 組</strong>，組與組之間休息 45–60 秒，動作慢控，不要借力甩。</p>
-        <ol class="clean">
-          <li><strong>靠牆深蹲：</strong>背貼牆，雙腳與肩同寬。慢慢下滑至舒適深度，膝蓋對準腳尖方向，再站起。</li>
-          <li><strong>靠牆俯卧撑：</strong>雙手撑牆，身體成一直線。太容易就把腳再後退一點。</li>
-          <li><strong>平板支撑：</strong>維持 20–45 秒。腰不適可用膝蓋着地的變式，仍然保持背直。</li>
-          <li><strong>第二週可加臀橋：</strong>仰臥屈膝，抬臀至身體成一直線，頂端停 1 秒再慢落，10–12 下 × 2 組。</li>
-        </ol>
-      </div>
-    </div>
-    <div class="safe">
-      <strong>安全：</strong>出現胸痛、頭暈、噁心、氣喘發作或單側無力，立刻停止並求醫。不要空腹做劇烈運動；飯後約 1 小時再開始較妥。穿穩固的平底運動鞋。若日後服用他汀而出現原因不明的肌肉痛，先告知醫生，再決定是否暫停訓練。
-    </div>
-    <h3>本週日程一覽</h3>
+    <h2>活動參考</h2>
     <div class="table-wrap">
-      <table>
-        <thead><tr><th>日</th><th>當日主項</th><th>約計</th></tr></thead>
+      <table aria-label="一週活動參考">
+        <thead>
+          <tr><th>日</th><th>活動</th><th>時間</th></tr>
+        </thead>
         <tbody>
-          <tr><td>一</td><td>快走日</td><td>40 分</td></tr>
-          <tr><td>二</td><td>肌力日（含臀橋）</td><td>22 分</td></tr>
-          <tr><td>三</td><td>快走或原地踏步</td><td>35 分</td></tr>
-          <tr><td>四</td><td>肌力日</td><td>22 分</td></tr>
-          <tr><td>五</td><td>快走日</td><td>40 分</td></tr>
-          <tr><td>六</td><td>較長步行／輕行山</td><td>50 分</td></tr>
-          <tr><td>日</td><td>輕量日：慢走加伸展</td><td>20 分</td></tr>
+          <tr><td>一</td><td>快走</td><td>約 40 分鐘</td></tr>
+          <tr><td>二</td><td>肌力</td><td>約 22 分鐘</td></tr>
+          <tr><td>三</td><td>快走或踏步</td><td>約 35 分鐘</td></tr>
+          <tr><td>四</td><td>肌力</td><td>約 22 分鐘</td></tr>
+          <tr><td>五</td><td>快走</td><td>約 40 分鐘</td></tr>
+          <tr><td>六</td><td>較長步行</td><td>約 50 分鐘</td></tr>
+          <tr><td>日</td><td>慢走、伸展</td><td>約 20 分鐘</td></tr>
         </tbody>
       </table>
     </div>
+    <p class="hint">熱身與緩和各約 5 分鐘。能講完整句、但唱不出歌，大約是中等強度。</p>
   </section>
 
-  <section class="card" id="reminders">
-    <h2>④ 覆診時可以問</h2>
-    <div class="remind">
-      <ul class="clean" style="margin:0">
-        <li><strong>家族史：</strong>若直系親屬較早有冠心病或中風，覆診時說明是哪一位、大約幾歲。發病年齡越早，越需要讓醫生把家族史算進去。</li>
-        <li><strong>脂蛋白(a)：</strong>Lp(a) 偏高會增加長期風險，通常一生測一次即可。是否加驗由醫生決定。</li>
-        <li><strong>一併了解：</strong>血壓、空腹血糖或 HbA1c、體重，避免之後多了其他危險因素仍不知道。</li>
-        <li><strong>生活方式 3–6 個月後：</strong>覆查血脂（LDL、總膽固醇、HDL、甘油三酯），再決定是否討論他汀。</li>
+  <details class="card" id="more">
+    <summary>詳情</summary>
+    <div class="details-body">
+      <h3>運動步驟</h3>
+      <ol class="clean">
+        <li><strong>熱身約 5 分鐘：</strong>慢走，活動肩與腳踝。</li>
+        <li><strong>主運動：</strong>快走、跑步，或在家肌力（靠牆深蹲、靠牆伏地挺身、臀橋、平板支撐）。動作放慢，量力而為。</li>
+        <li><strong>緩和約 5 分鐘：</strong>慢走，再伸展小腿與大腿前側。</li>
+      </ol>
+      <p class="safe"><strong>安全：</strong>若出現胸痛、頭暈、噁心或明顯氣喘，請立刻停止並求醫。</p>
+
+      <h3>飲食方向</h3>
+      <ul class="clean">
+        <li>蔬菜多一些，主食可選燕麥或全穀。</li>
+        <li>蛋白質可選魚、去皮禽肉或豆腐。</li>
+        <li>少油炸、少肥肉、少加工肉。</li>
       </ul>
-    </div>
-    <div class="med-grid" style="margin-top:12px">
-      <div>
-        <label class="field" for="familyNote">家族史備註（選填）</label>
-        <input type="text" id="familyNote" autocomplete="off" placeholder="例如：哪一位親屬、大約年齡" data-persist="familyNote">
-      </div>
-      <div>
-        <label class="field" for="lpaStatus">Lp(a) 檢查</label>
-        <select id="lpaStatus" data-persist="lpaStatus">
-          <option value="todo">尚未檢查 · 覆診時提出</option>
-          <option value="asked">已向醫生提出</option>
-          <option value="done">已驗 · 細節只寫在備註</option>
-          <option value="na">醫生認為暫不需要</option>
-        </select>
-      </div>
-      <div class="span-2">
-        <label class="field" for="recheckNote">覆查備註</label>
-        <textarea id="recheckNote" autocomplete="off" data-persist="recheckNote" placeholder="例如：計劃哪一個月覆查、想問醫生的問題。若要自記數字，只會留在這部手機。"></textarea>
-      </div>
-    </div>
-  </section>
 
-  <section class="card" id="shopping">
-    <h2>⑤ 本週購物清單（澳門超市／街市）</h2>
-    <div class="shop">
-      <div class="shop-box">
-        <h3>主食與可溶性纖維</h3>
-        <ul class="clean">
-          <li>即食燕麥、全麥包、糙米／五穀米、蕎麥麵</li>
-          <li>豆腐、豆漿（無糖）、紅豆／眉豆／鷹嘴豆</li>
-          <li>番薯、玉米、淮山、馬鈴薯（蒸或焗）</li>
-        </ul>
+      <div id="homescreen">
+        <h3>加到 iPhone 主畫面</h3>
+        <ol class="clean">
+          <li>用 <strong>Safari</strong> 打開本頁。請用一般瀏覽，不要用私密瀏覽，也不要用其他 App 內建的瀏覽器。</li>
+          <li>點底部或頂部工具列的<strong>分享</strong>
+            <span class="share-ico" aria-hidden="true">
+              <svg viewBox="0 0 24 24" width="20" height="20" focusable="false">
+                <path d="M12 16V4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+                <path d="M8 8 12 4l4 4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                <path d="M6 10H5a2 2 0 0 0-2 2v7a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7a2 2 0 0 0-2-2h-1" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+              </svg>
+            </span>
+            按鈕。</li>
+          <li>在選單向下滑，點<strong>加入主畫面</strong>。若沒有看到，再向下滑，或點「編輯動作」把它加出來。</li>
+          <li>名稱可維持「血脂計劃」，再點右上角<strong>加入</strong>。</li>
+        </ol>
+        <p class="tip">從主畫面圖示開啟會以全螢幕顯示。打卡與用藥記錄只存在這部手機的 Safari；清除網站資料或更換手機後，記錄不會跟著走。開啟頁面需要網絡。</p>
       </div>
-      <div class="shop-box">
-        <h3>蛋白質</h3>
-        <ul class="clean">
-          <li>雞胸或去皮雞腿、瘦豬柳（去肥）</li>
-          <li>鯇魚、黃花魚、鱈魚、三文魚（清蒸）</li>
-          <li>蝦、雞蛋、低脂乳酪、脫脂或低脂奶</li>
-        </ul>
-      </div>
-      <div class="shop-box">
-        <h3>蔬菜水果</h3>
-        <ul class="clean">
-          <li>菜心、通菜、菠菜、西兰花、芥蘭</li>
-          <li>番茄、青瓜、茄子、菇類、洋蔥、薑蒜</li>
-          <li>蘋果、橙、香蕉、奇異果、木瓜、莓果</li>
-        </ul>
-      </div>
-      <div class="shop-box">
-        <h3>調味，以及少買的</h3>
-        <ul class="clean">
-          <li>橄欖油、少量杏仁／核桃</li>
-          <li>生抽、黑醋、胡椒、香草；少用豬油、奶油、椰漿</li>
-          <li>宜少買：肥肉、內臟、油炸小吃、加工肉腸、奶油蛋糕</li>
-        </ul>
-      </div>
-    </div>
-    <div class="tip">
-      <strong>出外或醫院食堂：</strong>選清蒸魚、白切雞（去皮）、白切菜、番茄蛋花湯，要求少油少汁。少點叉燒、燒肉、咖喱、奶油汁和炸物。街市早餐可改白粥、白煮蛋和青菜，少油條、少叉燒。
-    </div>
-  </section>
 
-  <section class="card" id="tips">
-    <h2>⑥ 要點</h2>
-    <ul class="clean">
-      <li>方向是把 LDL 拉近低危人群的教育目標 <strong>&lt; 3.4 mmol/L</strong>。HDL 良好要保持，但不能抵銷 LDL 偏高。</li>
-      <li><strong>調整飲食通常比單靠運動更能降低 LDL</strong>；運動有助血壓、體重與 HDL。</li>
-      <li>總膽固醇不是甘油三酯。魚油主要降低甘油三酯，對 LDL 幫助有限；未驗甘油三酯、也未問過醫生之前，不必先買魚油。</li>
-      <li>輪班的日子：預先煮好兩日份的蛋白質和蔬菜。宵夜選燕麥加水果，避免油炸。</li>
-      <li>每日可溶性纖維可以靠燕麥、豆類、蔬菜和水果湊出來，不必一開始就吃補充劑。</li>
-      <li>開啟頁面需要網絡。打卡、藥物和備註只存在這部手機的瀏覽器（localStorage），不會上傳。</li>
-    </ul>
-  </section>
+      <label class="field" for="memo">備註（只存在這部手機）</label>
+      <textarea id="memo" maxlength="2000" placeholder="選填"></textarea>
+    </div>
+  </details>
 
   <footer>
-    第二週生活方式參考 · 非醫療處方 · 請與主診醫生討論個人方案<br>
-    低危人群 LDL 目標對照《中國血脂管理指南（2023年）》整理 · 記錄只儲存於本機瀏覽器
+    非醫療處方 · 本頁沒有任何人的化驗結果 · 記錄只存在這部手機，不會上傳<br>
+    低危人群 LDL 教育目標整理自《中國血脂管理指南（2023年）》
   </footer>
-</div>
-
-<div id="planView">
-  <div class="plan-top">
-    <div class="row">
-      <button type="button" id="backMain">‹ 返回</button>
-      <h2 id="planTitle">七日計劃</h2>
-    </div>
-    <div class="tabs" id="tabs" role="tablist" aria-label="星期"></div>
-  </div>
-  <div id="days"></div>
-  <div class="progress" id="planProgressBar" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" aria-labelledby="planProgressLabel"><span id="planProgress"></span></div>
-  <div class="progress-label" id="planProgressLabel"></div>
-</div>
+</main>
 </div>
 
 <script>
 (function () {
-  const DAYS = [
-    {
-      id: 1, title: "星期一 · 快走日",
-      meals: {
-        b: "燕麥片＋低脂奶＋奇異果半個；或不加糖豆漿＋全麥包一小片＋番茄",
-        l: "五穀飯半碗＋清蒸鯇魚／黃花魚＋蒜蓉菠菜；湯：冬瓜豆腐湯（撇油）",
-        d: "去皮白切雞胸＋大量菜心（少油）＋番薯一塊",
-        s: "蘋果一個"
-      },
-      exercise: "快走 40 分鐘（三段式）",
-      exerciseHtml: `<ol class="ex-steps">
-        <li><strong>熱身 5 分鐘：</strong>慢走，擺臂，轉轉肩踝。</li>
-        <li><strong>主運動 30 分鐘快走：</strong>抬頭、擺臂、腳跟先着地；配速以「能講完整句但唱不出歌」為準。</li>
-        <li><strong>途中檢查：</strong>每 10 分鐘做一次說話測試，太喘就放慢 1–2 分鐘再加速。</li>
-        <li><strong>緩和 5 分鐘：</strong>慢走，小腿與大腿前側各伸展 20–30 秒。</li>
-        <li>忙則改 <strong>2 × 20 分鐘</strong>同款快走。</li>
-      </ol>`,
-      mins: 40
-    },
-    {
-      id: 2, title: "星期二 · 肌力日",
-      meals: {
-        b: "水煮蛋一隻＋全麥多士＋青瓜；茶或咖啡不加全脂奶精",
-        l: "蕎麥麵＋蝦仁＋西兰花（少油）；或醫院食堂選清蒸魚＋白切菜＋半碗飯",
-        d: "紅燒豆腐（少糖少油）＋炒通菜＋糙米半碗",
-        s: "一小把無鹽杏仁（約 8–10 粒）"
-      },
-      exercise: "家中肌力約 22 分鐘",
-      exerciseHtml: `<ol class="ex-steps">
-        <li><strong>熱身 3–5 分鐘：</strong>原地踏步，再開合肩。</li>
-        <li><strong>靠牆深蹲：</strong>10–12 下 × 3 組（組間休息 45–60 秒）。</li>
-        <li><strong>靠牆俯卧撑：</strong>10 下 × 3 組。身體成直線。</li>
-        <li><strong>臀橋：</strong>10–12 下 × 2 組。仰臥屈膝，抬臀至身體成一直線，頂端停 1 秒再慢落。</li>
-        <li><strong>平板支撑：</strong>25–40 秒 × 2 組；膝蓋着地的變式亦可。</li>
-        <li><strong>緩和：</strong>站姿體前彎（微屈膝）20 秒，深呼吸 5 次。</li>
-      </ol>`,
-      mins: 22
-    },
-    {
-      id: 3, title: "星期三 · 快走／踏步日",
-      meals: {
-        b: "燕麥粥＋香蕉半條＋少許核桃碎",
-        l: "番茄蛋花湯河粉（少油）＋額外青菜一碟",
-        d: "清蒸茄子＋瘦肉片（去肥）＋豆腐蒸水蛋＋飯半碗",
-        s: "橙或木瓜一小碟"
-      },
-      exercise: "快走或原地踏步 35 分鐘",
-      exerciseHtml: `<ol class="ex-steps">
-        <li><strong>熱身 5 分鐘</strong>慢走或輕踏。</li>
-        <li><strong>選一：</strong>戶外快走 25 分鐘；或<strong>室內原地踏步 25 分鐘</strong>（約每分鐘 100–120 步，可 5 分鐘踏、1 分鐘休息，循環進行）。</li>
-        <li>夜班後可改行樓梯：上一層、下一層，輕扶欄，共約 15–20 分鐘，再補慢走。</li>
-        <li><strong>緩和 5 分鐘</strong>慢走，加上伸展。</li>
-      </ol>`,
-      mins: 35
-    },
-    {
-      id: 4, title: "星期四 · 肌力日",
-      meals: {
-        b: "低脂奶燕麥＋藍莓或急凍莓果",
-        l: "白切雞（去皮）＋油菜＋米飯半碗；湯要撇走油面",
-        d: "蒜香橄欖油炒蝦仁＋全麥意粉適中份量＋沙律（黑醋汁）",
-        s: "無糖豆漿一杯"
-      },
-      exercise: "肌力複習＋臀橋",
-      exerciseHtml: `<ol class="ex-steps">
-        <li><strong>熱身 5 分鐘</strong>原地踏步。</li>
-        <li><strong>靠牆深蹲 10–12 下 × 3</strong>；若已覺輕鬆，可每組多 2 下，不要勉強蹲得更深。</li>
-        <li><strong>靠牆俯卧撑 10–12 下 × 3</strong>；太容易就把腳再後退。</li>
-        <li><strong>臀橋 12 下 × 2–3</strong>；<strong>平板 30–45 秒 × 2</strong>。</li>
-        <li>組間休息 45–60 秒。胸痛或頭暈立刻停。</li>
-      </ol>`,
-      mins: 22
-    },
-    {
-      id: 5, title: "星期五 · 快走日",
-      meals: {
-        b: "全麥包夾雞蛋＋番茄；或燕麥＋蘋果丁",
-        l: "豆角炒瘦肉絲（去肥）＋豆腐湯＋飯半碗",
-        d: "清蒸鱈魚或三文魚一小塊＋蒜蓉芥蘭＋玉米一條",
-        s: "低脂乳酪或水果"
-      },
-      exercise: "快走 40 分鐘（可分段）",
-      exerciseHtml: `<ol class="ex-steps">
-        <li><strong>熱身 5 分鐘</strong>慢走。</li>
-        <li><strong>快走 30 分鐘：</strong>維持中等強度；可用手機估算約 2.5–3.5 公里。</li>
-        <li>每 10 分鐘檢查一次說話測試；氣喘就放慢。</li>
-        <li><strong>緩和 5 分鐘</strong>。時間緊可拆成早上 20 分鐘、下班後 20 分鐘。</li>
-      </ol>`,
-      mins: 40
-    },
-    {
-      id: 6, title: "星期六 · 較長步行",
-      meals: {
-        b: "燕麥＋香蕉；或街市早餐改選白粥＋白煮蛋＋青菜（少油條、少叉燒）",
-        l: "外出選清蒸海鮮＋白切菜；少點咖喱、奶油汁、炸物",
-        d: "菇類瘦肉煲（撇油）＋豆腐＋飯半碗＋大量蔬菜",
-        s: "水果拼盤"
-      },
-      exercise: "戶外步行或輕行山 50 分鐘",
-      exerciseHtml: `<ol class="ex-steps">
-        <li>出發前喝水、穿穩固運動鞋、帶小瓶水，並注意防曬。</li>
-        <li><strong>熱身 5 分鐘</strong>平路慢走。</li>
-        <li><strong>主段 40 分鐘：</strong>平路快走，或選<strong>緩坡輕行山</strong>（不要選陡峭或需要攀爬的路線）。上坡時縮短步幅，仍用說話測試控制速度。</li>
-        <li>中途可站着停 30 秒喝水，不要坐下太久再突然加快。</li>
-        <li><strong>緩和 5 分鐘</strong>平路慢走，加上小腿伸展。</li>
-      </ol>`,
-      mins: 50
-    },
-    {
-      id: 7, title: "星期日 · 輕量日",
-      meals: {
-        b: "雞蛋＋蔬菜（少油）＋全麥包；咖啡或茶不加奶精",
-        l: "家庭例湯（徹底去油）＋蒸魚＋大量蔬菜＋飯半碗",
-        d: "雞胸沙律碗（生菜、青瓜、番茄、橄欖油黑醋）或豆腐沙拉",
-        s: "可選水果；看看家裡是否仍有肥肉或油炸零食，下週少買"
-      },
-      exercise: "慢走＋伸展 20 分鐘",
-      exerciseHtml: `<ol class="ex-steps">
-        <li>本週恢復日：<strong>不要做高強度間歇</strong>。</li>
-        <li><strong>慢走 10–12 分鐘</strong>（社區或走廊即可），呼吸保持平順。</li>
-        <li><strong>伸展 8–10 分鐘：</strong>小腿、大腿前側、胸口、肩頸，每側 20–30 秒，不要彈震拉扯。</li>
-        <li>回顧本週打卡。可在「覆診時可以問」記下家族史要點，以及下次覆查月份。下週一從快走再開始。</li>
-      </ol>`,
-      mins: 20
-    }
+  /* 資料只寫入 localStorage。舊鍵 ldl7day_week2_v1 讀取一次後原樣保留。 */
+  var OLD_KEY = "ldl7day_week2_v1";
+  var CHECKIN_KEY = "ldl7day_checkin_v1";
+  var MEDS_KEY = "ldl7day_meds_v1";
+  var MEMO_KEY = "ldl7day_memo_v1";
+  var MIGRATED_KEY = "ldl7day_migrated_v1";
+  var BUILTINS = [
+    { id: "run", name: "跑步" },
+    { id: "walk", name: "快走" },
+    { id: "strength", name: "肌力" },
+    { id: "diet", name: "飲食要點" }
   ];
+  var HINTS = [
+    "參考：快走約 40 分鐘。",
+    "參考：在家肌力約 22 分鐘。",
+    "參考：快走或原地踏步約 35 分鐘。",
+    "參考：在家肌力約 22 分鐘。",
+    "參考：快走約 40 分鐘。",
+    "參考：較長步行約 50 分鐘。",
+    "參考：慢走與伸展約 20 分鐘。"
+  ];
+  var WEEK = "一二三四五六日";
+  var memoryStore = Object.create(null);
+  var seq = 0;
+  var today = startOfDay(new Date());
+  var selected = today;
+  var selectedIso = iso(selected);
+  var checkin = { v: 1, habits: [], days: {} };
+  var meds = { v: 1, items: [], days: {} };
+  var memo = "";
 
-  const root = document.getElementById("days");
-  const LS_KEY = "ldl7day_week2_v1";
-  const TAB = ["一", "二", "三", "四", "五", "六", "日"];
+  var habitList = document.getElementById("habitList");
+  var medList = document.getElementById("medList");
+  var weekTabs = document.getElementById("weekTabs");
+  var weekLabel = document.getElementById("weekLabel");
+  var dayTitle = document.getElementById("dayTitle");
+  var dayHint = document.getElementById("dayHint");
+  var dayNote = document.getElementById("dayNote");
+  var daySummary = document.getElementById("daySummary");
+  var medSummary = document.getElementById("medSummary");
+  var medEmpty = document.getElementById("medEmpty");
+  var habitNameInput = document.getElementById("habitName");
+  var habitError = document.getElementById("habitError");
+  var medError = document.getElementById("medError");
+  var memoInput = document.getElementById("memo");
+
+  function getItem(key) {
+    if (Object.prototype.hasOwnProperty.call(memoryStore, key)) return memoryStore[key];
+    try {
+      var v = localStorage.getItem(key);
+      if (v != null) memoryStore[key] = v;
+      return v;
+    } catch (e) {
+      return null;
+    }
+  }
+  function setItem(key, value) {
+    memoryStore[key] = value;
+    try { localStorage.setItem(key, value); } catch (e) {}
+  }
+  function readJSON(key) {
+    var raw = getItem(key);
+    if (!raw) return null;
+    try {
+      var v = JSON.parse(raw);
+      if (!v || typeof v !== "object" || Array.isArray(v)) return null;
+      return v;
+    } catch (e) {
+      return null;
+    }
+  }
+  function uid(prefix) {
+    seq += 1;
+    return prefix + Date.now().toString(36) + seq.toString(36) + Math.random().toString(36).slice(2, 6);
+  }
+  function startOfDay(d) {
+    return new Date(d.getFullYear(), d.getMonth(), d.getDate());
+  }
+  function addDays(d, n) {
+    var x = new Date(d.getFullYear(), d.getMonth(), d.getDate());
+    x.setDate(x.getDate() + n);
+    return x;
+  }
+  function startOfWeek(d) {
+    var x = startOfDay(d);
+    x.setDate(x.getDate() - ((x.getDay() + 6) % 7));
+    return x;
+  }
+  function iso(d) {
+    var m = d.getMonth() + 1;
+    var day = d.getDate();
+    return d.getFullYear() + "-" + (m < 10 ? "0" : "") + m + "-" + (day < 10 ? "0" : "") + day;
+  }
+  function sameDay(a, b) {
+    return a.getFullYear() === b.getFullYear() && a.getMonth() === b.getMonth() && a.getDate() === b.getDate();
+  }
+  function weekdayIndex(d) {
+    return (d.getDay() + 6) % 7;
+  }
+  function el(tag, attrs) {
+    var node = document.createElement(tag);
+    if (attrs) {
+      Object.keys(attrs).forEach(function (k) {
+        var v = attrs[k];
+        if (v == null || v === false) return;
+        if (k === "class") node.className = v;
+        else if (k === "text") node.textContent = v;
+        else node.setAttribute(k, v === true ? "" : String(v));
+      });
+    }
+    for (var i = 2; i < arguments.length; i++) {
+      var child = arguments[i];
+      if (child == null) continue;
+      node.appendChild(typeof child === "string" ? document.createTextNode(child) : child);
+    }
+    return node;
+  }
+  function closestEl(target, selector) {
+    var node = target && target.nodeType === 1 ? target : (target && target.parentElement);
+    return node && node.closest ? node.closest(selector) : null;
+  }
+  function safeId(id) {
+    return /^[a-z0-9]+$/i.test(String(id || ""));
+  }
+
+  function ensureBuiltins(list) {
+    var customs = [];
+    var seen = Object.create(null);
+    (Array.isArray(list) ? list : []).forEach(function (h) {
+      if (!h || h.builtin || !safeId(h.id) || seen[h.id]) return;
+      if (BUILTINS.some(function (b) { return b.id === h.id; })) return;
+      var name = String(h.name || "").trim().slice(0, 24);
+      if (!name) return;
+      seen[h.id] = true;
+      customs.push({ id: String(h.id), name: name, builtin: false });
+    });
+    return BUILTINS.map(function (b) {
+      return { id: b.id, name: b.name, builtin: true };
+    }).concat(customs);
+  }
+  function normalizeDays(days) {
+    Object.keys(days).forEach(function (k) {
+      if (!/^\d{4}-\d{2}-\d{2}$/.test(k)) {
+        delete days[k];
+        return;
+      }
+      var d = days[k];
+      if (!d || typeof d !== "object" || Array.isArray(d)) {
+        delete days[k];
+        return;
+      }
+      var checks = {};
+      var src = d.checks && typeof d.checks === "object" ? d.checks : {};
+      Object.keys(src).forEach(function (id) {
+        if (src[id] && safeId(id)) checks[id] = true;
+      });
+      var note = String(d.note || "").slice(0, 500);
+      if (!Object.keys(checks).length && !note.trim()) delete days[k];
+      else days[k] = { checks: checks, note: note };
+    });
+  }
+  function normalizeMed(it) {
+    if (!it || !safeId(it.id)) return null;
+    return {
+      id: String(it.id),
+      name: String(it.name || "").slice(0, 40),
+      dose: String(it.dose || "").slice(0, 40),
+      time: String(it.time || "").slice(0, 40)
+    };
+  }
+  function normalizeMedDays(days) {
+    Object.keys(days).forEach(function (k) {
+      if (!/^\d{4}-\d{2}-\d{2}$/.test(k) || !days[k] || typeof days[k] !== "object" || Array.isArray(days[k])) {
+        delete days[k];
+        return;
+      }
+      var next = {};
+      Object.keys(days[k]).forEach(function (id) {
+        if (days[k][id] && safeId(id)) next[id] = true;
+      });
+      if (!Object.keys(next).length) delete days[k];
+      else days[k] = next;
+    });
+  }
+  function keepTyped(s) {
+    var t = String(s || "").trim();
+    if (!t || t.indexOf("例如") !== -1) return "";
+    return t;
+  }
+  function usableMedText(s) {
+    var t = String(s || "").trim();
+    if (!t) return "";
+    if (t.indexOf("例如") !== -1 || t.indexOf("待醫生") !== -1 || t.indexOf("待確認") !== -1 || t.indexOf("討論參考") !== -1) return "";
+    return t.slice(0, 40);
+  }
+
+  function saveCheckin() {
+    checkin.v = 1;
+    setItem(CHECKIN_KEY, JSON.stringify(checkin));
+  }
+  function saveMeds() {
+    meds.v = 1;
+    setItem(MEDS_KEY, JSON.stringify(meds));
+  }
+  function pruneDay(key) {
+    var d = checkin.days[key];
+    if (!d) return;
+    var any = d.checks && Object.keys(d.checks).some(function (id) { return d.checks[id]; });
+    if (!any && !String(d.note || "").trim()) delete checkin.days[key];
+  }
+  function ensureDay(key) {
+    if (!checkin.days[key]) checkin.days[key] = { checks: {}, note: "" };
+    if (!checkin.days[key].checks) checkin.days[key].checks = {};
+    return checkin.days[key];
+  }
+
+  function migrate() {
+    if (getItem(MIGRATED_KEY) === "1") return;
+    var oldRaw = getItem(OLD_KEY);
+    var old = null;
+    if (oldRaw) {
+      try { old = JSON.parse(oldRaw); } catch (e) { old = null; }
+    }
+    if (!old || typeof old !== "object" || Array.isArray(old)) {
+      setItem(MIGRATED_KEY, "1");
+      return;
+    }
+    var changedCheckin = false;
+    var changedMeds = false;
+    var changedMemo = false;
+    var fields = old.fields && typeof old.fields === "object" ? old.fields : {};
+    var name = usableMedText(fields.drugName);
+    var dose = usableMedText(fields.drugDose);
+    if (name && !meds.items.some(function (it) { return it.name === name; })) {
+      meds.items.push({ id: uid("m"), name: name, dose: dose, time: "" });
+      changedMeds = true;
+    }
+    /* 舊版「運動完成」依當日主項對應快走或肌力；星期日的慢走併入快走。原始資料仍留在舊鍵。 */
+    var exByDay = { 1: "walk", 2: "strength", 3: "walk", 4: "strength", 5: "walk", 6: "walk", 7: "walk" };
+    var monday = startOfWeek(today);
+    for (var i = 1; i <= 7; i++) {
+      var c = old["d" + i];
+      if (!c || typeof c !== "object") continue;
+      var key = iso(addDays(monday, i - 1));
+      if (checkin.days[key]) continue;
+      var checks = {};
+      if (c.diet) checks.diet = true;
+      if (c.ex && exByDay[i]) checks[exByDay[i]] = true;
+      var note = String(c.note || "").slice(0, 500);
+      if (!c.diet && !c.ex && !note.trim()) continue;
+      checkin.days[key] = { checks: checks, note: note };
+      changedCheckin = true;
+    }
+    if (!String(memo || "").trim()) {
+      var bits = [keepTyped(fields.drugNote), keepTyped(fields.familyNote), keepTyped(fields.recheckNote)].filter(Boolean);
+      if (bits.length) {
+        memo = bits.join("\n");
+        changedMemo = true;
+      }
+    }
+    if (changedCheckin) saveCheckin();
+    if (changedMeds) saveMeds();
+    if (changedMemo) setItem(MEMO_KEY, memo);
+    setItem(MIGRATED_KEY, "1");
+  }
 
   function load() {
-    try { return JSON.parse(localStorage.getItem(LS_KEY) || "{}"); }
-    catch (e) { return {}; }
-  }
-  function save(data) {
-    try { localStorage.setItem(LS_KEY, JSON.stringify(data)); } catch (e) {}
-  }
-  function todayId() { return ((new Date().getDay() + 6) % 7) + 1; }
-  function esc(t) {
-    return String(t).replace(/[&<>"]/g, function (c) {
-      return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c];
-    });
-  }
-  function doneCount(c) {
-    return (c.diet ? 1 : 0) + (c.ex ? 1 : 0) + (c.med ? 1 : 0);
-  }
-
-  let state = load();
-  let cur = todayId();
-
-  function renderTabs() {
-    document.getElementById("tabs").innerHTML = DAYS.map(function (d) {
-      const c = state["d" + d.id] || {};
-      const n = doneCount(c);
-      const cls = (d.id === cur ? "on" : "") + (n === 3 ? " done" : n ? " partial" : "");
-      const status = n === 3 ? "已完成" : (n ? "完成 " + n + "/3" : "未打卡");
-      return '<button type="button" role="tab" aria-selected="' + (d.id === cur ? "true" : "false") + '" data-d="' + d.id + '" class="' + cls + '" aria-label="' + d.title + "，" + status + '">' + TAB[d.id - 1] + "</button>";
-    }).join("");
-    document.querySelectorAll("#tabs button").forEach(function (b) {
-      b.addEventListener("click", function () {
-        cur = +b.dataset.d;
-        render();
-        window.scrollTo(0, 0);
-      });
-    });
+    var saved = readJSON(CHECKIN_KEY);
+    if (saved) {
+      checkin.habits = Array.isArray(saved.habits) ? saved.habits : [];
+      checkin.days = saved.days && typeof saved.days === "object" && !Array.isArray(saved.days) ? saved.days : {};
+    }
+    checkin.habits = ensureBuiltins(checkin.habits);
+    normalizeDays(checkin.days);
+    var savedMeds = readJSON(MEDS_KEY);
+    if (savedMeds) {
+      meds.items = Array.isArray(savedMeds.items) ? savedMeds.items.map(normalizeMed).filter(Boolean) : [];
+      meds.days = savedMeds.days && typeof savedMeds.days === "object" && !Array.isArray(savedMeds.days) ? savedMeds.days : {};
+      normalizeMedDays(meds.days);
+    }
+    memo = getItem(MEMO_KEY) || "";
+    migrate();
   }
 
-  function render() {
-    const d = DAYS[cur - 1];
-    const k = "d" + d.id;
-    const c = state[k] || {};
-    document.getElementById("planTitle").textContent = (d.id === todayId() ? "今天 · " : "") + d.title;
-    root.innerHTML =
-      '<article class="day" data-day="' + d.id + '">' +
-        '<div class="day-head"><strong>第 ' + d.id + " 天 · " + esc(d.title) + "</strong></div>" +
-        '<div class="day-body">' +
-          '<h3 style="margin-top:0">飲食</h3>' +
-          '<div class="meal">' +
-            '<div class="meal-row"><span class="k">早餐</span><span>' + esc(d.meals.b) + "</span></div>" +
-            '<div class="meal-row"><span class="k">午餐</span><span>' + esc(d.meals.l) + "</span></div>" +
-            '<div class="meal-row"><span class="k">晚餐</span><span>' + esc(d.meals.d) + "</span></div>" +
-            '<div class="meal-row"><span class="k">小食</span><span>' + esc(d.meals.s) + "</span></div>" +
-          "</div>" +
-          "<h3>運動</h3>" +
-          '<div class="ex"><span class="mins">約 ' + d.mins + ' 分鐘</span><span class="tag">' + esc(d.exercise) + "</span>" + d.exerciseHtml + "</div>" +
-          "<h3>用藥</h3>" +
-          '<div class="ex">目前優先做生活方式。<strong>是否用藥待醫生決定。</strong>若已有處方，依醫囑服用。藥物狀態可在總覽頁填寫。</div>' +
-          "<h3>今日打卡</h3>" +
-          '<div class="checks big">' +
-            '<label><input type="checkbox" data-k="' + k + '" data-f="diet"' + (c.diet ? " checked" : "") + "> 飲食達標</label>" +
-            '<label><input type="checkbox" data-k="' + k + '" data-f="ex"' + (c.ex ? " checked" : "") + "> 運動完成</label>" +
-            '<label><input type="checkbox" data-k="' + k + '" data-f="med"' + (c.med ? " checked" : "") + "> 用藥狀態已核對</label>" +
-          "</div>" +
-          '<div style="margin-top:12px">' +
-            '<label class="field" for="note' + d.id + '">當日備註</label>' +
-            '<textarea id="note' + d.id + '" data-persist-day="' + k + '" placeholder="選填：飲食有沒有偏離、身體感覺">' + esc(c.note || "") + "</textarea>" +
-          "</div>" +
-        "</div>" +
-      "</article>";
-
-    root.querySelectorAll('input[type="checkbox"]').forEach(function (el) {
-      el.addEventListener("change", function () {
-        const kk = el.getAttribute("data-k");
-        state[kk] = state[kk] || {};
-        state[kk][el.getAttribute("data-f")] = el.checked;
-        save(state);
-        updateProgress();
-        renderTabs();
-      });
-    });
-    root.querySelectorAll("textarea[data-persist-day]").forEach(function (el) {
-      el.addEventListener("input", function () {
-        const kk = el.getAttribute("data-persist-day");
-        state[kk] = state[kk] || {};
-        state[kk].note = el.value;
-        save(state);
-      });
-    });
-    renderTabs();
-    updateProgress();
+  function rangeLabel(monday) {
+    var sunday = addDays(monday, 6);
+    var y1 = monday.getFullYear();
+    var y2 = sunday.getFullYear();
+    var m1 = monday.getMonth() + 1;
+    var m2 = sunday.getMonth() + 1;
+    var showYear = y1 !== today.getFullYear() || y2 !== today.getFullYear();
+    if (y1 === y2 && m1 === m2) {
+      return (showYear ? y1 + "年" : "") + m1 + "月" + monday.getDate() + "日至" + sunday.getDate() + "日";
+    }
+    if (y1 === y2) {
+      return (showYear ? y1 + "年" : "") + m1 + "月" + monday.getDate() + "日至" + m2 + "月" + sunday.getDate() + "日";
+    }
+    return y1 + "年" + m1 + "月" + monday.getDate() + "日至" + y2 + "年" + m2 + "月" + sunday.getDate() + "日";
+  }
+  function dayAria(d, on, logged) {
+    var label = (d.getMonth() + 1) + "月" + d.getDate() + "日 星期" + "日一二三四五六"[d.getDay()];
+    if (sameDay(d, today)) label += "，今天";
+    label += on ? "，已選取" : "";
+    label += logged ? "，已有記錄" : "，尚未記錄";
+    return label;
+  }
+  function dayHasLog(key) {
+    var d = checkin.days[key];
+    if (d && d.checks) {
+      for (var i = 0; i < checkin.habits.length; i++) {
+        if (d.checks[checkin.habits[i].id]) return true;
+      }
+    }
+    if (d && String(d.note || "").trim()) return true;
+    var md = meds.days[key];
+    if (md) {
+      for (var j = 0; j < meds.items.length; j++) {
+        if (md[meds.items[j].id]) return true;
+      }
+    }
+    return false;
+  }
+  function takenLabel(item) {
+    var name = item.name.trim();
+    return name ? "已服用，" + name : "已服用";
+  }
+  function medWeekText(item) {
+    var monday = startOfWeek(selected);
+    var hits = [];
+    for (var i = 0; i < 7; i++) {
+      var key = iso(addDays(monday, i));
+      if (meds.days[key] && meds.days[key][item.id]) hits.push("星期" + WEEK.charAt(i));
+    }
+    var name = item.name.trim() || "未填藥名";
+    return hits.length ? name + "，本週已服用：" + hits.join("、") : name + "，本週尚未勾選已服用";
   }
 
-  function updateProgress() {
-    const total = DAYS.length * 3;
-    let done = 0;
-    DAYS.forEach(function (d) { done += doneCount(state["d" + d.id] || {}); });
-    const pct = total ? Math.round(done / total * 100) : 0;
-    document.getElementById("weekProgress").style.width = pct + "%";
-    document.getElementById("planProgress").style.width = pct + "%";
-    const lbl = "本週清單完成度：" + pct + "%（" + done + "／" + total + " 項）";
-    document.getElementById("weekProgressLabel").textContent = lbl;
-    document.getElementById("planProgressLabel").textContent = lbl;
-    document.getElementById("weekProgressBar").setAttribute("aria-valuenow", String(pct));
-    document.getElementById("planProgressBar").setAttribute("aria-valuenow", String(pct));
-    const today = state["d" + todayId()] || {};
-    const n = doneCount(today);
-    const todayBtn = document.getElementById("todayBtn");
-    todayBtn.textContent = n === 3 ? "今日已完成" : (n ? "今日 " + n + "/3" : "今日打卡");
-    const sub = document.getElementById("planEntrySub");
-    if (sub) sub.textContent = n === 3 ? "今日三項已打卡 · 仍可查看其他日子" : "每日飲食、運動、打卡 · 右上角可直接進入今日";
-  }
-
-  document.querySelectorAll("[data-persist]").forEach(function (el) {
-    const key = el.getAttribute("data-persist");
-    if (state.fields && state.fields[key] != null) el.value = state.fields[key];
-    const onEdit = function () {
-      state.fields = state.fields || {};
-      state.fields[key] = el.value;
-      save(state);
-    };
-    el.addEventListener("input", onEdit);
-    el.addEventListener("change", onEdit);
-  });
-
-  document.querySelectorAll("[data-open-plan]").forEach(function (btn) {
-    btn.addEventListener("click", function () {
-      if (btn.getAttribute("data-open-plan") === "today") cur = todayId();
-      if (location.hash === "#plan") render();
-      else location.hash = "#plan";
-    });
-  });
-
-  function route() {
-    const plan = location.hash === "#plan";
-    document.body.classList.toggle("plan", plan);
-    if (plan) {
-      render();
-      window.scrollTo(0, 0);
-    } else {
-      updateProgress();
+  function paintWeek() {
+    var monday = startOfWeek(selected);
+    weekLabel.textContent = rangeLabel(monday);
+    var buttons = weekTabs.children;
+    for (var i = 0; i < buttons.length; i++) {
+      var d = addDays(monday, i);
+      var key = iso(d);
+      var on = key === selectedIso;
+      var logged = dayHasLog(key);
+      var btn = buttons[i];
+      btn.querySelector(".dom").textContent = String(d.getDate());
+      btn.classList.toggle("on", on);
+      btn.classList.toggle("today", sameDay(d, today));
+      btn.classList.toggle("logged", logged);
+      btn.setAttribute("aria-pressed", on ? "true" : "false");
+      btn.setAttribute("aria-label", dayAria(d, on, logged));
     }
   }
+  function paintTitles() {
+    var w = "日一二三四五六"[selected.getDay()];
+    var base = (selected.getMonth() + 1) + "月" + selected.getDate() + "日 星期" + w;
+    if (selected.getFullYear() !== today.getFullYear()) base = selected.getFullYear() + "年" + base;
+    dayTitle.textContent = (sameDay(selected, today) ? "今天 · " : "") + base;
+    dayHint.textContent = HINTS[weekdayIndex(selected)] || "";
+  }
+  function paintHabitChecks() {
+    var checks = (checkin.days[selectedIso] && checkin.days[selectedIso].checks) || {};
+    habitList.querySelectorAll("input[type=checkbox][data-habit]").forEach(function (box) {
+      box.checked = !!checks[box.getAttribute("data-habit")];
+    });
+  }
+  function paintDayNote() {
+    var d = checkin.days[selectedIso];
+    dayNote.value = d && d.note ? d.note : "";
+  }
+  function paintSummaries() {
+    var checks = (checkin.days[selectedIso] && checkin.days[selectedIso].checks) || {};
+    var n = 0;
+    checkin.habits.forEach(function (h) { if (checks[h.id]) n += 1; });
+    daySummary.textContent = "已勾選 " + n + "／" + checkin.habits.length + " 項";
+    if (!meds.items.length) {
+      medSummary.textContent = "";
+      return;
+    }
+    var day = meds.days[selectedIso] || {};
+    var taken = 0;
+    meds.items.forEach(function (it) { if (day[it.id]) taken += 1; });
+    medSummary.textContent = "這一天已服用 " + taken + "／" + meds.items.length + " 項";
+  }
+  function paintMedEmpty() {
+    medEmpty.hidden = meds.items.length > 0;
+  }
+  function paintMedChecks() {
+    var monday = startOfWeek(selected);
+    meds.items.forEach(function (item) {
+      var row = medList.querySelector('[data-med="' + item.id + '"]');
+      if (!row) return;
+      var box = row.querySelector("[data-med-check]");
+      var day = meds.days[selectedIso] || {};
+      if (box) {
+        box.checked = !!day[item.id];
+        box.setAttribute("aria-label", takenLabel(item));
+      }
+      var dots = row.querySelectorAll(".dots span");
+      for (var i = 0; i < dots.length; i++) {
+        var key = iso(addDays(monday, i));
+        dots[i].classList.toggle("on", !!(meds.days[key] && meds.days[key][item.id]));
+        dots[i].classList.toggle("sel", key === selectedIso);
+      }
+      var sr = row.querySelector(".med-week");
+      if (sr) sr.textContent = medWeekText(item);
+    });
+    paintMedEmpty();
+  }
+  function onDateChange() {
+    selectedIso = iso(selected);
+    paintWeek();
+    paintTitles();
+    paintHabitChecks();
+    paintDayNote();
+    paintMedChecks();
+    paintSummaries();
+  }
 
-  document.getElementById("backMain").addEventListener("click", function () {
-    location.hash = "#week";
+  function builtinRow(h) {
+    return el("label", {},
+      el("input", { type: "checkbox", "data-habit": h.id }),
+      el("span", { text: h.name })
+    );
+  }
+  function customRow(h) {
+    return el("div", { class: "custom", "data-custom": h.id },
+      el("label", { class: "tick" }, el("input", { type: "checkbox", "data-habit": h.id, "aria-label": h.name + "，已完成" })),
+      (function () {
+        var input = el("input", {
+          type: "text",
+          "data-habit-name": h.id,
+          "aria-label": "習慣名稱",
+          maxlength: "24",
+          autocomplete: "off",
+          autocapitalize: "off",
+          spellcheck: "false"
+        });
+        input.value = h.name;
+        return input;
+      })(),
+      el("button", { type: "button", class: "quiet", "data-remove-habit": h.id, "aria-label": "移除習慣 " + h.name, text: "移除" })
+    );
+  }
+  function renderHabits() {
+    habitList.replaceChildren();
+    checkin.habits.forEach(function (h) {
+      habitList.appendChild(h.builtin ? builtinRow(h) : customRow(h));
+    });
+    paintHabitChecks();
+  }
+  function syncCustomLabels(id) {
+    var habit = checkin.habits.find(function (h) { return h.id === id; });
+    var row = habitList.querySelector('[data-custom="' + id + '"]');
+    if (!habit || !row) return;
+    var shown = habit.name.trim() || "自訂習慣";
+    var box = row.querySelector("input[type=checkbox]");
+    var btn = row.querySelector("button");
+    if (box) box.setAttribute("aria-label", shown + "，已完成");
+    if (btn) btn.setAttribute("aria-label", "移除習慣 " + shown);
+  }
+  function setHabitChecked(id, checked) {
+    if (!checkin.habits.some(function (h) { return h.id === id; })) return;
+    var d = ensureDay(selectedIso);
+    if (checked) d.checks[id] = true;
+    else delete d.checks[id];
+    pruneDay(selectedIso);
+    saveCheckin();
+    paintWeek();
+    paintSummaries();
+  }
+  function addHabit(name) {
+    var trimmed = String(name || "").trim().slice(0, 24);
+    if (!trimmed) {
+      habitError.textContent = "請先輸入習慣名稱。";
+      habitNameInput.focus();
+      return;
+    }
+    if (checkin.habits.some(function (h) { return h.name === trimmed; })) {
+      habitError.textContent = "已有相同的習慣。";
+      return;
+    }
+    if (checkin.habits.length >= 20) {
+      habitError.textContent = "習慣數量已達上限。";
+      return;
+    }
+    checkin.habits.push({ id: uid("h"), name: trimmed, builtin: false });
+    saveCheckin();
+    habitNameInput.value = "";
+    habitError.textContent = "";
+    renderHabits();
+    paintSummaries();
+    habitNameInput.focus();
+  }
+  function removeHabit(id) {
+    checkin.habits = checkin.habits.filter(function (h) { return h.id !== id || h.builtin; });
+    Object.keys(checkin.days).forEach(function (key) {
+      if (checkin.days[key].checks) delete checkin.days[key].checks[id];
+      pruneDay(key);
+    });
+    saveCheckin();
+    renderHabits();
+    paintWeek();
+    paintSummaries();
+  }
+
+  function medRow(item) {
+    var name = el("input", {
+      type: "text",
+      "data-med-id": item.id,
+      "data-field": "name",
+      placeholder: "藥名",
+      "aria-label": "藥名",
+      maxlength: "40",
+      autocomplete: "off",
+      autocapitalize: "off",
+      spellcheck: "false",
+      enterkeyhint: "done"
+    });
+    var dose = el("input", {
+      type: "text",
+      "data-med-id": item.id,
+      "data-field": "dose",
+      placeholder: "劑量（選填）",
+      "aria-label": "劑量（選填）",
+      maxlength: "40",
+      autocomplete: "off",
+      autocapitalize: "off",
+      spellcheck: "false",
+      enterkeyhint: "done"
+    });
+    var time = el("input", {
+      type: "text",
+      "data-med-id": item.id,
+      "data-field": "time",
+      placeholder: "時間（選填）",
+      "aria-label": "時間（選填）",
+      maxlength: "40",
+      autocomplete: "off",
+      autocapitalize: "off",
+      spellcheck: "false",
+      enterkeyhint: "done"
+    });
+    name.value = item.name;
+    dose.value = item.dose;
+    time.value = item.time;
+    var dots = el("div", { class: "dots", "aria-hidden": "true" });
+    for (var i = 0; i < 7; i++) dots.appendChild(el("span", { text: WEEK.charAt(i) }));
+    return el("article", { class: "med", "data-med": item.id },
+      el("label", { class: "taken" },
+        el("input", { type: "checkbox", "data-med-check": item.id, "aria-label": takenLabel(item) }),
+        el("span", { text: "已服用" })
+      ),
+      name,
+      el("div", { class: "med-sub" }, dose, time),
+      dots,
+      el("p", { class: "sr med-week" }),
+      el("div", { class: "med-foot" },
+        el("button", {
+          type: "button",
+          class: "quiet",
+          "data-remove-med": item.id,
+          "aria-label": "刪除藥物 " + (item.name.trim() || "未命名"),
+          text: "刪除"
+        })
+      )
+    );
+  }
+  function renderMeds(focusId) {
+    medList.replaceChildren();
+    meds.items.forEach(function (item) { medList.appendChild(medRow(item)); });
+    paintMedChecks();
+    if (focusId) {
+      var input = medList.querySelector('[data-field="name"][data-med-id="' + focusId + '"]');
+      if (input) input.focus();
+    }
+  }
+  function setMedTaken(id, checked) {
+    if (!meds.items.some(function (it) { return it.id === id; })) return;
+    if (!meds.days[selectedIso]) meds.days[selectedIso] = {};
+    if (checked) meds.days[selectedIso][id] = true;
+    else delete meds.days[selectedIso][id];
+    if (!Object.keys(meds.days[selectedIso]).length) delete meds.days[selectedIso];
+    saveMeds();
+    paintMedChecks();
+    paintWeek();
+    paintSummaries();
+  }
+  function addMed() {
+    medError.textContent = "";
+    if (meds.items.length >= 30) {
+      medError.textContent = "藥物數量已達上限。";
+      return;
+    }
+    var id = uid("m");
+    meds.items.push({ id: id, name: "", dose: "", time: "" });
+    saveMeds();
+    renderMeds(id);
+    paintSummaries();
+    paintWeek();
+  }
+  function removeMed(id) {
+    meds.items = meds.items.filter(function (it) { return it.id !== id; });
+    Object.keys(meds.days).forEach(function (key) {
+      if (!meds.days[key]) return;
+      delete meds.days[key][id];
+      if (!Object.keys(meds.days[key]).length) delete meds.days[key];
+    });
+    saveMeds();
+    renderMeds();
+    paintWeek();
+    paintSummaries();
+  }
+
+  function buildWeek() {
+    weekTabs.replaceChildren();
+    for (var i = 0; i < 7; i++) {
+      var btn = el("button", { type: "button", "data-offset": String(i) });
+      btn.appendChild(el("span", { class: "dow", text: WEEK.charAt(i) }));
+      btn.appendChild(el("span", { class: "dom", text: "" }));
+      weekTabs.appendChild(btn);
+    }
+  }
+  function syncSticky() {
+    var node = document.getElementById("stickyHead");
+    if (node) document.documentElement.style.setProperty("--sticky-h", node.offsetHeight + "px");
+  }
+  function shiftWeek(delta) {
+    selected = addDays(selected, delta * 7);
+    onDateChange();
+  }
+  function goToday() {
+    today = startOfDay(new Date());
+    selected = today;
+    onDateChange();
+    var card = document.getElementById("checkin");
+    if (card && card.scrollIntoView) card.scrollIntoView({ block: "start" });
+  }
+
+  document.getElementById("prevWeek").addEventListener("click", function () { shiftWeek(-1); });
+  document.getElementById("nextWeek").addEventListener("click", function () { shiftWeek(1); });
+  document.getElementById("todayBtn").addEventListener("click", goToday);
+  weekTabs.addEventListener("click", function (e) {
+    var btn = closestEl(e.target, "button[data-offset]");
+    if (!btn) return;
+    selected = addDays(startOfWeek(selected), Number(btn.getAttribute("data-offset")));
+    onDateChange();
   });
-  window.addEventListener("hashchange", route);
-  render();
-  route();
+  habitList.addEventListener("change", function (e) {
+    var t = e.target;
+    if (t && t.getAttribute && t.getAttribute("data-habit") && t.type === "checkbox") {
+      setHabitChecked(t.getAttribute("data-habit"), t.checked);
+    }
+  });
+  habitList.addEventListener("input", function (e) {
+    var t = e.target;
+    var id = t && t.getAttribute && t.getAttribute("data-habit-name");
+    if (!id) return;
+    var habit = checkin.habits.find(function (h) { return h.id === id && !h.builtin; });
+    if (!habit) return;
+    habit.name = t.value.slice(0, 24);
+    saveCheckin();
+    syncCustomLabels(id);
+  });
+  habitList.addEventListener("focusout", function (e) {
+    var t = e.target;
+    var id = t && t.getAttribute && t.getAttribute("data-habit-name");
+    if (!id) return;
+    var habit = checkin.habits.find(function (h) { return h.id === id && !h.builtin; });
+    if (!habit) return;
+    var name = habit.name.trim().slice(0, 24) || "自訂習慣";
+    habit.name = name;
+    t.value = name;
+    saveCheckin();
+    syncCustomLabels(id);
+  });
+  habitList.addEventListener("click", function (e) {
+    var btn = closestEl(e.target, "button[data-remove-habit]");
+    if (!btn) return;
+    var id = btn.getAttribute("data-remove-habit");
+    var habit = checkin.habits.find(function (h) { return h.id === id && !h.builtin; });
+    if (!habit) return;
+    var label = habit.name.trim() || "此習慣";
+    if (!window.confirm("確定移除「" + label + "」？已勾選的記錄會一併從這部手機刪除。")) return;
+    removeHabit(id);
+  });
+  document.getElementById("addHabitForm").addEventListener("submit", function (e) {
+    e.preventDefault();
+    addHabit(habitNameInput.value);
+  });
+  habitNameInput.addEventListener("input", function () { habitError.textContent = ""; });
+  dayNote.addEventListener("input", function () {
+    var text = dayNote.value;
+    var d = ensureDay(selectedIso);
+    d.note = text;
+    pruneDay(selectedIso);
+    saveCheckin();
+    paintWeek();
+  });
+  medList.addEventListener("change", function (e) {
+    var t = e.target;
+    var id = t && t.getAttribute && t.getAttribute("data-med-check");
+    if (!id) return;
+    setMedTaken(id, t.checked);
+  });
+  medList.addEventListener("input", function (e) {
+    var t = e.target;
+    var id = t && t.getAttribute && t.getAttribute("data-med-id");
+    var field = t && t.getAttribute && t.getAttribute("data-field");
+    if (!id || (field !== "name" && field !== "dose" && field !== "time")) return;
+    var item = meds.items.find(function (it) { return it.id === id; });
+    if (!item) return;
+    item[field] = t.value.slice(0, 40);
+    saveMeds();
+    if (field === "name") {
+      var box = medList.querySelector('[data-med-check="' + id + '"]');
+      var btn = medList.querySelector('[data-remove-med="' + id + '"]');
+      var sr = medList.querySelector('[data-med="' + id + '"] .med-week');
+      if (box) box.setAttribute("aria-label", takenLabel(item));
+      if (btn) btn.setAttribute("aria-label", "刪除藥物 " + (item.name.trim() || "未命名"));
+      if (sr) sr.textContent = medWeekText(item);
+    }
+  });
+  medList.addEventListener("click", function (e) {
+    var btn = closestEl(e.target, "button[data-remove-med]");
+    if (!btn) return;
+    var id = btn.getAttribute("data-remove-med");
+    var item = meds.items.find(function (it) { return it.id === id; });
+    if (!item) return;
+    var label = item.name.trim() || "這項藥物";
+    if (!window.confirm("確定刪除「" + label + "」？各日的服用勾選會一併從這部手機刪除。")) return;
+    removeMed(id);
+  });
+  document.getElementById("addMed").addEventListener("click", addMed);
+  memoInput.addEventListener("input", function () {
+    memo = memoInput.value;
+    setItem(MEMO_KEY, memo);
+  });
+  document.addEventListener("visibilitychange", function () {
+    if (document.visibilityState !== "visible") return;
+    var now = startOfDay(new Date());
+    if (sameDay(now, today)) return;
+    var viewingToday = sameDay(selected, today);
+    today = now;
+    if (viewingToday) selected = today;
+    onDateChange();
+  });
+  window.addEventListener("resize", syncSticky);
+  if (typeof ResizeObserver === "function") {
+    new ResizeObserver(syncSticky).observe(document.getElementById("stickyHead"));
+  }
+  if (location.hash === "#homescreen" || location.hash === "#more") {
+    document.getElementById("more").open = true;
+  }
+
+  load();
+  buildWeek();
+  renderHabits();
+  renderMeds();
+  memoInput.value = memo;
+  onDateChange();
+  syncSticky();
 })();
 </script>
 </body>
